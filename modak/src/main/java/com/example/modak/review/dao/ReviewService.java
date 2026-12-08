@@ -176,6 +176,7 @@ public class ReviewService {
 			int pageSize = Integer.parseInt(String.valueOf(map.get("pageSize")));
 			int offset = (page - 1) * pageSize;
 
+			map.put("pageSize", pazeSize);
 			map.put("offset", offset);
 
 			List<Review> list = reviewMapper.selectReviewList(map);

@@ -3,73 +3,96 @@
 
 <mapper namespace="com.example.modak.alarm.mapper.AlarmMapper">
 	<select id="getUnreadAlarmCount" resultType="int">
-		SELECT COUNT(*) FROM ALARM WHERE USER_ID = #{userId} AND IS_READ = 'N'
+		SELECT COUNT(*) 
+		FROM ALARM 
+		WHERE USER_ID = #{userId} AND IS_READ = 'N'
 	</select>
 
-<select id="getAlarmList" resultType="map">
-    SELECT
-        A.ALARM_ID,
-        A.TYPE,
-        A.TITLE,
-        A.CONTENT,
-        A.LINK_ID,
-        A.IS_READ,
-        A.CREATED_AT,  
-
-        CR.STATUS AS REQUEST_STATUS,
-        CR.ROOM_ID AS CHAT_ROOM_ID
-
-    FROM ALARM A
-    LEFT JOIN CHAT_REQUEST CR
-        ON A.TYPE = 'CHAT_REQUEST'
-       AND A.LINK_ID = CR.REQUEST_ID
-    WHERE A.USER_ID = #{userId}
-    ORDER BY A.ALARM_ID DESC
-</select>
+	<select id="getAlarmList" resultType="map">
+	    SELECT
+	        A.ALARM_ID,
+	        A.TYPE,
+	        A.TITLE,
+	        A.CONTENT,
+	        A.LINK_ID,
+	        A.IS_READ,
+	        A.CREATED_AT,  
+	        CR.STATUS AS REQUEST_STATUS,
+	        CR.ROOM_ID AS CHAT_ROOM_ID
+	    FROM ALARM A
+	    LEFT JOIN CHAT_REQUEST CR ON A.TYPE = 'CHAT_REQUEST' AND A.LINK_ID = CR.REQUEST_ID
+	    WHERE A.USER_ID = #{userId}
+	    ORDER BY A.ALARM_ID DESC
+	</select>
 
 	<select id="getAlarmInfo" resultType="map">
-		SELECT * FROM ALARM WHERE ALARM_ID = #{alarmId}
+		SELECT * 
+		FROM ALARM
+		WHERE ALARM_ID = #{alarmId}
 	</select>
 
 	<update id="updateAlarmRead">
-		UPDATE ALARM SET IS_READ = 'Y' WHERE ALARM_ID = #{alarmId}
+		UPDATE ALARM
+		SET IS_READ = 'Y'
+		WHERE ALARM_ID = #{alarmId}
 	</update>
 
 	<insert id="insertAlarm" parameterType="hashmap">
-    INSERT INTO alarm (USER_ID, TYPE, TITLE, CONTENT, LINK_ID, LINK_URL, IS_READ, CREATED_AT)
-    VALUES (
-        #{userId}, #{type}, #{title}, #{content},
-        NULLIF(#{linkId}, ''),
-        NULLIF(#{linkUrl}, ''),
-        'N', NOW()
-    )
-</insert>
+		INSERT INTO alarm 
+		(
+			USER_ID,
+			TYPE,
+			TITLE,
+			CONTENT,
+			LINK_ID,
+			LINK_URL,
+			IS_READ,
+			CREATED_AT
+		)
+		VALUES
+		(
+			#{userId},
+			#{type}, 
+			#{title},
+			#{content},
+			NULLIF(#{linkId}, ''),
+			NULLIF(#{linkUrl}, ''),
+			'N',
+			NOW()
+		)
+	</insert>
+	
 	<delete id="deleteAlarm" parameterType="int">
-        DELETE FROM ALARM WHERE ALARM_ID = #{alarmId}
+        DELETE FROM ALARM 
+		WHERE ALARM_ID = #{alarmId}
     </delete>
 
     <delete id="deleteAllAlarms" parameterType="string">
-        DELETE FROM ALARM WHERE USER_ID = #{userId}
+        DELETE FROM ALARM 
+		WHERE USER_ID = #{userId}
     </delete>
-<insert id="insertReviewBlockedAlarm" parameterType="hashmap">
-        INSERT INTO ALARM (
-            USER_ID,
-            TYPE,
-            TITLE,
-            CONTENT,
-            LINK_ID,
-            LINK_URL,
-            IS_READ,
-            CREATED_AT
-        ) VALUES (
-            #{userId},
-            'REVIEW_BLOCKED',
-            '리뷰가 비공개 처리되었습니다',
-            '작성하신 리뷰가 운영 정책 위반으로 비공개(차단) 처리되었습니다.',
-            #{reviewId},
-            NULL,
-            'N',
-            NOW()
-        )
-    </insert>
+	
+	<insert id="insertReviewBlockedAlarm" parameterType="hashmap">
+		INSERT INTO ALARM (
+			USER_ID,
+			TYPE,
+			TITLE,
+			CONTENT,
+			LINK_ID,
+			LINK_URL,
+			IS_READ,
+			CREATED_AT
+		) 
+		VALUES 
+		(
+			#{userId},
+			'REVIEW_BLOCKED',
+			'리뷰가 비공개 처리되었습니다',
+			'작성하신 리뷰가 운영 정책 위반으로 비공개(차단) 처리되었습니다.',
+			#{reviewId},
+			NULL,
+			'N',
+			NOW()
+		)
+	    </insert>
 </mapper>

@@ -12,24 +12,24 @@
 
 	<insert id="insertAddress" parameterType="hashmap">
 		INSERT INTO USER_ADDRESS (
-		ADDRESS_ALIAS,
-		ZIPCODE,
-		ADDRESS,
-		DETAILED_ADDRESS,
-		DEFAULT_YN,
-		USER_ID,
-		RECEIVER_NAME,
-		RECEIVER_PHONE
+			ADDRESS_ALIAS,
+			ZIPCODE,
+			ADDRESS,
+			DETAILED_ADDRESS,
+			DEFAULT_YN,
+			USER_ID,
+			RECEIVER_NAME,
+			RECEIVER_PHONE
 		)
 		VALUES (
-		#{addressAlias},
-		#{zipCode},
-		#{address},
-		#{detailedAddress},
-		#{defaultYn},
-		#{userId},
-		#{receiverName},
-		#{receiverPhone}
+			#{addressAlias},
+			#{zipCode},
+			#{address},
+			#{detailedAddress},
+			#{defaultYn},
+			#{userId},
+			#{receiverName},
+			#{receiverPhone}
 		)
 	</insert>
 
@@ -43,30 +43,32 @@
 	<select id="selectAddressList" parameterType="hashmap"
 		resultType="com.example.modak.address.model.Address">
 		SELECT
-		ADDRESS_ID AS addressId,
-		ADDRESS_ALIAS AS addressAlias,
-		ZIPCODE AS zipcode,
-		ADDRESS AS address,
-		DETAILED_ADDRESS AS detailedAddress,
-		DEFAULT_YN AS defaultYn,
-		USER_ID AS userId,
-		RECEIVER_NAME AS receiverName,
-		RECEIVER_PHONE AS receiverPhone
+			ADDRESS_ID,
+			ADDRESS_ALIAS,
+			ZIPCODE,
+			ADDRESS,
+			DETAILED_ADDRESS,
+			DEFAULT_YN,
+			USER_ID,
+			RECEIVER_NAME,
+			RECEIVER_PHONE
 		FROM USER_ADDRESS
 		WHERE USER_ID = #{userId}
-		ORDER BY DEFAULT_YN DESC, ADDRESS_ID DESC
+		ORDER BY
+			DEFAULT_YN DESC,
+			ADDRESS_ID DESC
 	</select>
 
 	<update id="updateAddress" parameterType="hashmap">
 		UPDATE USER_ADDRESS
 		SET
-		ADDRESS_ALIAS = #{addressAlias},
-		ZIPCODE = #{zipCode},
-		ADDRESS = #{address},
-		DETAILED_ADDRESS = #{detailedAddress},
-		DEFAULT_YN = #{defaultYn},
-		RECEIVER_NAME = #{receiverName},
-		RECEIVER_PHONE = #{receiverPhone}
+			ADDRESS_ALIAS = #{addressAlias},
+			ZIPCODE = #{zipCode},
+			ADDRESS = #{address},
+			DETAILED_ADDRESS = #{detailedAddress},
+			DEFAULT_YN = #{defaultYn},
+			RECEIVER_NAME = #{receiverName},
+			RECEIVER_PHONE = #{receiverPhone}
 		WHERE ADDRESS_ID = #{addressId}
 		AND USER_ID = #{userId}
 	</update>
@@ -78,7 +80,9 @@
 	</delete>
 
 	<select id="countAddress" parameterType="int" resultType="int">
-		SELECT COUNT(*) FROM USER_ADDRESS WHERE USER_ID = #{userId}
+		SELECT COUNT(*)
+		FROM USER_ADDRESS
+		WHERE USER_ID = #{userId}
 	</select>
 
 </mapper>

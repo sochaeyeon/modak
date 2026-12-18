@@ -5,13 +5,12 @@
 
     <select id="selectAllUsersExceptMe" parameterType="string" resultType="map">
         SELECT
-            USER_ID AS userId,
-            NICKNAME AS nickname,
-            USER_NAME AS userName,
+            USER_ID,
+            NICKNAME,
+            USER_NAME,
             PROFILE_IMG_URL AS profileImg
         FROM USER
         WHERE USER_ID != #{myUserId}
         ORDER BY NICKNAME ASC
     </select>
-
 </mapper>

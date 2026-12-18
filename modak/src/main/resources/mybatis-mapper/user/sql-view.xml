@@ -3,95 +3,76 @@
 
 <mapper namespace="com.example.modak.user.mapper.ViewMapper">
 
-	<!-- 최근 본 상품 목록 조회 : 중복 제거 + 최신순 + 최대 50개만 -->
-	<select id="selectRecentList" parameterType="hashmap"
-    resultType="com.example.modak.user.model.RecentView">
-    SELECT
-        P.PRODUCT_ID AS productId,
-        P.PRODUCT_NAME AS productName,
-        P.PRICE AS price,
-        P.PRODUCT_TYPE AS productType,
-        C.CATEGORY_NAME AS categoryName,
-        B.BRAND_NAME AS brandName,
-        I.IMG_URL AS imgUrl,
-        V.LATEST_VIEW_DT AS viewDt,
-
-        IFNULL(RV.avgRating, 0) AS avgRating,
-        IFNULL(RV.reviewCount, 0) AS reviewCount
-
-    FROM (
-        SELECT TARGET_ID, MAX(VIEW_DT) AS LATEST_VIEW_DT
-        FROM VIEW_HISTORY
-        WHERE USER_ID = #{userId}
-        GROUP BY TARGET_ID
-    ) V
-
-    INNER JOIN PRODUCT P
-        ON V.TARGET_ID = P.PRODUCT_ID
-
-    LEFT JOIN PRODUCT_CATEGORY C
-        ON P.CATEGORY_ID = C.CATEGORY_ID
-
-    LEFT JOIN BRAND B
-        ON P.BRAND_ID = B.BRAND_ID
-
-    LEFT JOIN (
-        SELECT
-            PRODUCT_ID,
-            MIN(IMG_URL) AS IMG_URL
-        FROM PRODUCT_IMG
-        WHERE IS_MAIN = 'Y'
-        GROUP BY PRODUCT_ID
-    ) I
-        ON P.PRODUCT_ID = I.PRODUCT_ID
-
-    LEFT JOIN (
-        SELECT
-            PRODUCT_ID,
-            ROUND(AVG(RATING), 1) AS avgRating,
-            COUNT(*) AS reviewCount
-        FROM REVIEW
-        WHERE REVIEW_STATUS = 'ACTIVE'
-        GROUP BY PRODUCT_ID
-    ) RV
-        ON P.PRODUCT_ID = RV.PRODUCT_ID
-
-    WHERE 1 = 1
-
-    <if test="keyword != null and keyword != ''">
-        AND (
-            P.PRODUCT_NAME LIKE CONCAT('%', #{keyword}, '%')
-            OR C.CATEGORY_NAME LIKE CONCAT('%', #{keyword}, '%')
-            OR B.BRAND_NAME LIKE CONCAT('%', #{keyword}, '%')
-        )
-    </if>
-
-    ORDER BY V.LATEST_VIEW_DT DESC
-    LIMIT ${pageSize} OFFSET ${offset}
-</select>
-	<!-- 최근 본 상품 전체 개수 : 중복 제거 기준, 최대 50 -->
-	<select id="selectRecentCount" parameterType="hashmap" resultType="int">
-    SELECT COUNT(*)
-    FROM (
-        SELECT TARGET_ID, MAX(VIEW_DT) AS LATEST_VIEW_DT
-        FROM VIEW_HISTORY
-        WHERE USER_ID = #{userId}
-        GROUP BY TARGET_ID
-    ) V
-    INNER JOIN PRODUCT P
-        ON V.TARGET_ID = P.PRODUCT_ID
-    LEFT JOIN PRODUCT_CATEGORY C
-        ON P.CATEGORY_ID = C.CATEGORY_ID
-    LEFT JOIN BRAND B
-        ON P.BRAND_ID = B.BRAND_ID
-    WHERE 1 = 1
-    <if test="keyword != null and keyword != ''">
-        AND (
-            P.PRODUCT_NAME LIKE CONCAT('%', #{keyword}, '%')
-            OR C.CATEGORY_NAME LIKE CONCAT('%', #{keyword}, '%')
-            OR B.BRAND_NAME LIKE CONCAT('%', #{keyword}, '%')
-        )
-    </if>
+	<!-- 최근 본 상품 목록 조회 -->
+	<select id="selectRecentList" parameterType="hashmap" resultType="com.example.modak.user.model.RecentView">
+	    SELECT
+	        P.PRODUCT_ID,
+	        P.PRODUCT_NAME,
+	        P.PRICE,
+	        P.PRODUCT_TYPE,
+	        C.CATEGORY_NAME,
+	        B.BRAND_NAME,
+	        I.IMG_URL,
+	        V.LATEST_VIEW_DT AS viewDt,
+	        IFNULL(RV.avgRating, 0) AS avgRating,
+	        IFNULL(RV.reviewCount, 0) AS reviewCount
+	    FROM (
+	        SELECT TARGET_ID, MAX(VIEW_DT) AS LATEST_VIEW_DT
+	        FROM VIEW_HISTORY
+	        WHERE USER_ID = #{userId}
+	        GROUP BY TARGET_ID
+	    ) V
+	    INNER JOIN PRODUCT P ON V.TARGET_ID = P.PRODUCT_ID
+	    LEFT JOIN PRODUCT_CATEGORY C ON P.CATEGORY_ID = C.CATEGORY_ID
+	    LEFT JOIN BRAND B ON P.BRAND_ID = B.BRAND_ID
+	    LEFT JOIN (
+	        SELECT
+	            PRODUCT_ID,
+	            MIN(IMG_URL) AS IMG_URL
+	        FROM PRODUCT_IMG
+	        WHERE IS_MAIN = 'Y'
+	        GROUP BY PRODUCT_ID
+	    ) I ON P.PRODUCT_ID = I.PRODUCT_ID
+	    LEFT JOIN (
+	        SELECT
+	            PRODUCT_ID,
+	            ROUND(AVG(RATING), 1) AS avgRating,
+	            COUNT(*) AS reviewCount
+	        FROM REVIEW
+	        WHERE REVIEW_STATUS = 'ACTIVE'
+	        GROUP BY PRODUCT_ID
+	    ) RV ON P.PRODUCT_ID = RV.PRODUCT_ID
+	    WHERE 1 = 1
+	    <if test="keyword != null and keyword != ''">
+	        AND (
+	            P.PRODUCT_NAME LIKE CONCAT('%', #{keyword}, '%')
+	            OR C.CATEGORY_NAME LIKE CONCAT('%', #{keyword}, '%')
+	            OR B.BRAND_NAME LIKE CONCAT('%', #{keyword}, '%')
+	        )
+	    </if>
+	    ORDER BY V.LATEST_VIEW_DT DESC
+	    LIMIT #{pageSize} OFFSET #{offset}
+		</select>
+		<!-- 최근 본 상품 전체 개수 -->
+		<select id="selectRecentCount" parameterType="hashmap" resultType="int">
+	    SELECT COUNT(*)
+	    FROM (
+	        SELECT TARGET_ID, MAX(VIEW_DT) AS LATEST_VIEW_DT
+	        FROM VIEW_HISTORY
+	        WHERE USER_ID = #{userId}
+	        GROUP BY TARGET_ID
+	    ) V
+	    INNER JOIN PRODUCT P ON V.TARGET_ID = P.PRODUCT_ID
+	    LEFT JOIN PRODUCT_CATEGORY C ON P.CATEGORY_ID = C.CATEGORY_ID
+	    LEFT JOIN BRAND B ON P.BRAND_ID = B.BRAND_ID
+	    WHERE 1 = 1
+	    <if test="keyword != null and keyword != ''">
+	        AND (
+	            P.PRODUCT_NAME LIKE CONCAT('%', #{keyword}, '%')
+	            OR C.CATEGORY_NAME LIKE CONCAT('%', #{keyword}, '%')
+	            OR B.BRAND_NAME LIKE CONCAT('%', #{keyword}, '%')
+	        )
+	    </if>
 </select>
 
 	<!-- 같은 상품 기존 기록 삭제 -->
@@ -104,17 +85,17 @@
 	<!-- 최근 본 상품 저장 -->
 	<insert id="insertViewHistory" parameterType="hashmap">
 		INSERT INTO VIEW_HISTORY (
-		USER_ID,
-		TARGET_ID,
-		VIEW_DT
+			USER_ID,
+			TARGET_ID,
+			VIEW_DT
 		) VALUES (
-		#{userId},
-		#{productId},
-		NOW()
+			#{userId},
+			#{productId},
+			NOW()
 		)
 	</insert>
 
-	<!-- 현재 최근 본 상품 개수 : 중복 제거 기준 -->
+	<!-- 현재 최근 본 상품 개수 -->
 	<select id="selectViewHistoryCount" parameterType="hashmap" resultType="int">
 		SELECT COUNT(DISTINCT TARGET_ID)
 		FROM VIEW_HISTORY
@@ -125,15 +106,14 @@
 	<delete id="deleteOldestViewHistory" parameterType="hashmap">
 		DELETE FROM VIEW_HISTORY
 		WHERE VIEW_ID = (
-		SELECT VIEW_ID
-		FROM (
-		SELECT VIEW_ID
-		FROM VIEW_HISTORY
-		WHERE USER_ID = #{userId}
-		ORDER BY VIEW_DT ASC, VIEW_ID ASC
-		LIMIT 1
-		) T
+			SELECT VIEW_ID
+			FROM (
+				SELECT VIEW_ID
+				FROM VIEW_HISTORY
+				WHERE USER_ID = #{userId}
+				ORDER BY VIEW_DT ASC, VIEW_ID ASC
+				LIMIT 1
+			) T
 		)
 	</delete>
-
 </mapper>

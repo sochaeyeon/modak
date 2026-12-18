@@ -30,6 +30,7 @@ public class InquiryService {
 			int pageSize = Integer.parseInt(String.valueOf(map.get("pageSize")));
 			int offset = (page - 1) * pageSize;
 
+			map.put("pageSize", pageSize);
 			map.put("offset", offset);
 
 			List<InquiryHistory> list = inquiryMapper.selectInquiryList(map);

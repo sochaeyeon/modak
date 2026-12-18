@@ -25,6 +25,7 @@ public class ViewService {
 			int pageSize = Integer.parseInt(String.valueOf(map.get("pageSize")));
 			int offset = (page - 1) * pageSize;
 
+			map.put("pageSize", pageSize);
 			map.put("offset", offset);
 
 			List<RecentView> list = viewMapper.selectRecentList(map);
@@ -41,7 +42,6 @@ public class ViewService {
 			resultMap.put("result", "fail");
 			resultMap.put("message", "최근 본 상품 조회 중 오류가 발생했습니다.");
 		}
-
 		return resultMap;
 	}
 
@@ -49,20 +49,17 @@ public class ViewService {
 	@Transactional
 	public HashMap<String, Object> addViewHistory(HashMap<String, Object> map) {
 		HashMap<String, Object> resultMap = new HashMap<>();
-
 		try {
 			// 1. 같은 상품 기록이 있으면 삭제
 			viewMapper.deleteSameProductViewHistory(map);
-
 			// 2. 최신 기록으로 다시 삽입
 			viewMapper.insertViewHistory(map);
-
 			// 3. 100개 초과 시 가장 오래된 1개 삭제
 			int count = viewMapper.selectViewHistoryCount(map);
 			if (count > 100) {
 				viewMapper.deleteOldestViewHistory(map);
 			}
-
+			
 			resultMap.put("result", "success");
 
 		} catch (Exception e) {
@@ -70,7 +67,6 @@ public class ViewService {
 			resultMap.put("result", "fail");
 			resultMap.put("message", "최근 본 상품 저장 중 오류가 발생했습니다.");
 		}
-
 		return resultMap;
 	}
 }
